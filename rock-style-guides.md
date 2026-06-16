@@ -1,24 +1,22 @@
 # RockRMS Style Guides Reference
 
-> Sourced from the official RockRMS community documentation.  
-> URLs: [SQL](https://community.rockrms.com/developer/sql-style-guide) · [Lava](https://community.rockrms.com/lava/style) · [Styling](https://community.rockrms.com/styling) · [Mobile](https://community.rockrms.com/developer/mobile-docs/styling/style-guide)  
-> Last updated: 2026-05-19
+> Last updated: 2026-06-16
+> Sources: [SQL](https://community.rockrms.com/developer/sql-style-guide) · [Lava](https://community.rockrms.com/lava/style) · [Styling](https://community.rockrms.com/styling) · [Mobile](https://community.rockrms.com/developer/mobile/styling/style-guide)
 
 ---
 
 ## SQL Style Guide
 
-**Source:** https://community.rockrms.com/developer/sql-style-guide
-
 ### Rules
 
-- All keywords **UPPERCASE**
-- All tables and fields wrapped in `[brackets]` (even when not strictly required)
-- Use explicit `JOIN` clauses — `WHERE` is for filters only, never for joins
-- Semicolon on its own line after the closing clause
-- Leading commas for multi-column lists
+- **All SQL keywords UPPERCASE** — `SELECT`, `FROM`, `WHERE`, `INNER JOIN`, `INSERT INTO`, `UPDATE`, `SET`, `AS`, etc.
+- **All table and column names in brackets** — always, even when not technically required: `[Group]`, `[Name]`, `[GroupTypeId]`
+- **JOINs for relationships, WHERE for filters** — never use WHERE-style joins
+- **Leading comma convention** for multi-value lists (columns, values)
+- **Semicolon on its own line** after each statement
+- Use [https://poorsql.com/](https://poorsql.com/) to format existing SQL
 
-### Formatting Pattern
+### Canonical Examples
 
 ```sql
 SELECT
@@ -34,9 +32,9 @@ WHERE
 ;
 
 INSERT INTO [Group]
-    ( [Name], [IsSystem], [Guid] )
+     ([Name], [IsSystem], [Guid])
 VALUES
-    ( 'Ted Decker Group', 0, 'A55B9391-B673-4FBD-4691-63388F41533A' )
+    ('Ted Decker Group', 0, 'A55B9391-B673-4FBD-4691-63388F41533A')
 ;
 
 UPDATE
@@ -49,47 +47,36 @@ WHERE
 ;
 ```
 
-### Notes
-
-- https://poorsql.com/ can assist with reformatting
-- Always verify with a `SELECT` before executing `DELETE` or destructive `UPDATE`
-
 ---
 
 ## Lava Style Guide
 
-**Source:** https://community.rockrms.com/lava/style
-
 ### General Formatting
 
-**Indentation**
-- 4 spaces per level — no tabs, no mixed indentation
+**Indentation:** 4 spaces; never tabs.
 
-**Linebreaks**
-- Always separate block tags `{% %}` with newlines
-- Insert line breaks as needed for readability around output tags `{{ }}`
+**Linebreaks:** `{% %}` tags always on their own lines. Insert line breaks for `{{ }}` objects where it aids readability.
 
-**Trailing whitespace**
-- Remove all trailing whitespace — it complicates diffs
+**Trailing whitespace:** Remove all trailing whitespace.
 
 ### Comments
 
-```liquid
-/- This is a single line comment -/
+```
+//- This is a single line comment
 
 /-
-  This is a multi-line comment
-  spanning multiple lines when needed.
+This is a multi-line comment
+that spans multiple lines.
 -/
 ```
 
-- Comments always go on their own line
+Comments always on their own line.
 
-### Tag Formatting
+### Tags
 
-- One space inside tag delimiters, before and after content
+One space before and after tag content:
 
-```liquid
+```lava
 {% for item in collection %}
     {{ item.Title }}
 {% endfor %}
@@ -97,11 +84,9 @@ WHERE
 
 ### Filters
 
-- Single space between the pipe `|` and filter name
-- No space between filter name and its parameter
-- Single quotes for values **inside** Lava tags; double quotes for HTML attributes
+Single space between `|` and filter name. No space between filter name and colon/parameter. Single quotes for values inside Lava tags.
 
-```liquid
+```lava
 {{- Good -}}
 {{ 'Now' | Date:'M/d/yyyy' }}
 
@@ -111,19 +96,18 @@ WHERE
 
 ### Variable Naming
 
-- Use **camelCase** with a **lowercase first letter** for assigned variables
-- This differentiates custom variables from Rock-provided objects (which use PascalCase)
+camelCase with a **lowercase first letter** — differentiates from Rock-provided variables (which are PascalCase).
 
-```liquid
+```lava
 {% assign campus = Campuses | First %}
 {% assign firstCampus = Campuses | First %}
 ```
 
 ### Whitespace Control
 
-Use `-` in tags to strip surrounding whitespace for clean HTML output:
+Use `{%-` / `-%}` to strip whitespace from rendered output:
 
-```liquid
+```lava
 {%- for item in collection -%}
     {{ item.Title }}
 {%- endfor -%}
@@ -131,362 +115,377 @@ Use `-` in tags to strip surrounding whitespace for clean HTML output:
 
 ### HTML Inside Lava
 
-- Use **double quotes** for HTML attribute values
-- Reserve single quotes for Lava filter parameters
+Use **double quotes** for HTML attribute values. Single quotes are reserved for Lava filter parameters.
 
-```liquid
+```lava
 <a class="btn" href="#">Sign in</a>
 ```
 
-### Usage Philosophy
+### Philosophy
 
-- Use Lava for **presentation only** — not heavy logic
-- Prefer server-side SQL for data processing; Lava loops over large datasets are a performance risk
-- Keep templates readable and maintainable for long-term use
+Use Lava for **presentation only**. Push logic to SQL, workflows, or persisted datasets. Avoid complex Lava loops over large datasets — compute server-side.
 
 ---
 
 ## HTML/CSS Styling Guide
 
-**Source:** https://community.rockrms.com/styling  
-**Foundation:** Bootstrap 3.4 with Rock-specific extensions
-
-> Rock's helper classes are theme-independent and work on both internal and external sites.
+> Rock v18.2 context: CSS Grid utilities (`p-spacing-*`, `py-spacing-*`, CSS grid layout classes) are **v19.0+**. Use Bootstrap 3 grid and flexbox for v18.x.
 
 ### Spacing Utilities
 
-#### Bootstrap-style (xs–lg)
+#### Bootstrap-style (all versions)
 
-Format: `{property}{sides}-{size}` | `{property}{sides}-{breakpoint}-{size}`
-
-| Property | Values |
-|----------|--------|
-| `m` | margin |
-| `p` | padding |
-
-| Side | Values |
-|------|--------|
-| `t` | top |
-| `b` | bottom |
-| `l` | left |
-| `r` | right |
-| `x` | left + right |
-| `y` | top + bottom |
-| *(blank)* | all sides |
+Format: `{property}{sides}-{size}` (xs) / `{property}{sides}-{breakpoint}-{size}` (sm, md, lg)
 
 | Size | Value |
 |------|-------|
-| `0` | 0 |
-| `1` | 0.25rem (4px) |
-| `2` | 0.5rem (8px) |
-| `3` | 1rem (16px) |
-| `4` | 1.5rem (24px) |
-| `5` | 3rem (48px) |
+| `0`  | 0 |
+| `1`  | 0.25rem (4px) |
+| `2`  | 0.5rem (8px) |
+| `3`  | 1rem (16px) |
+| `4`  | 1.5rem (24px) |
+| `5`  | 3rem (48px) |
 | `auto` | auto (margin only) |
+
+Properties: `m` = margin, `p` = padding
+Sides: `t` `b` `l` `r` `x` `y` (or blank for all)
 
 Examples: `mt-3`, `px-2`, `mb-0`, `mx-auto`
 
-#### Rock Spacing Utilities (v19.0+)
+#### Rock Spacing Utilities (v19.0+) — DO NOT use in v18.x
 
 Format: `{property}{sides}-spacing-{size}`
 
-| Size | Value |
-|------|-------|
+| Size | px |
+|------|----|
 | `none` | 0 |
 | `tiny` | 4px |
-| `xs` | 8px |
-| `sm` | 12px |
-| `md` | 16px |
-| `lg` | 24px |
-| `xl` | 48px |
+| `xs`   | 8px |
+| `sm`   | 12px |
+| `md`   | 16px |
+| `lg`   | 24px |
+| `xl`   | 48px |
 | `huge` | 80px |
 
-Examples:
+Examples: `p-spacing-sm`, `pr-spacing-huge`, `mx-spacing-md`, `mb-spacing-xs`
+
+---
+
+### Cards
+
 ```html
-<div class="p-spacing-sm">...</div>       <!-- 12px padding all sides -->
-<div class="pr-spacing-huge">...</div>    <!-- 80px padding right -->
-<div class="mx-spacing-md">...</div>      <!-- 16px margin left + right -->
-<div class="mb-spacing-xs">...</div>      <!-- 8px margin bottom -->
-```
-
-### Component Classes
-
-| Component | Key Classes |
-|-----------|-------------|
-| Cards | `.card`, `.card-body`, `.card-title` |
-| Panels | `.panel`, `.panel-default`, `.panel-body` |
-| Badges | `.badge`, `.badge-info`, `.badge-success`, `.badge-danger` |
-| Avatars | `.avatar`, `.avatar-sm`, `.avatar-lg` |
-| Buttons | `.btn`, `.btn-primary`, `.btn-default`, `.btn-link`, `.btn-sm`, `.btn-lg` |
-
-### Typography Classes
-
-| Class | Use |
-|-------|-----|
-| `.text-left / .text-center / .text-right` | Text alignment |
-| `.text-muted` | Subdued/secondary text |
-| `.text-danger / .text-success / .text-warning` | Semantic color |
-| `.lead` | Intro paragraph styling |
-| `.small` | Smaller text |
-
-### Layout
-
-**Bootstrap Grid (12-column):**
-```html
-<div class="row">
-    <div class="col-md-6">...</div>
-    <div class="col-md-6">...</div>
+<div class="card">
+  <img src="..." class="card-img-top" alt="...">
+  <div class="card-body">
+    <h5 class="card-title">Card title</h5>
+    <p class="card-text">Content here.</p>
+    <a href="#" class="btn btn-primary">Go somewhere</a>
+  </div>
+  <div class="card-footer text-muted">Footer text</div>
 </div>
 ```
 
-**CSS Grid (v19.0+):**
+Key classes: `.card`, `.card-body`, `.card-title`, `.card-subtitle`, `.card-text`, `.card-link`, `.card-header`, `.card-footer`, `.card-img-top`, `.card-img-bottom`, `.card-img-overlay`, `.card-group`, `.h-100` (equal height in grid)
+
+Color variants: `.bg-primary`, `.bg-success`, `.bg-danger`, `.bg-warning`, `.bg-info` + `.text-white` or `.text-dark`
+Border variants: `.border-primary`, `.border-success`, etc.
+
+---
+
+### Buttons
+
+**Preferred:** use `<a>` with `.btn` classes (not `<button>` — can cause undesirable effects in Rock).
+
 ```html
-<div class="grid grid-cols-3 gap-4">
-    <div>...</div>
-</div>
+<a href="#" class="btn btn-primary">Primary</a>
+<a href="#" class="btn btn-default">Default</a>
+<a href="#" class="btn btn-success">Success</a>
+<a href="#" class="btn btn-info">Info</a>
+<a href="#" class="btn btn-warning">Warning</a>
+<a href="#" class="btn btn-danger">Danger</a>
+<a href="#" class="btn btn-link">Link</a>
 ```
 
-### Utility Classes
+Sizes: `.btn-lg`, `.btn-sm`, `.btn-xs`
 
-| Utility | Key Classes |
-|---------|-------------|
-| Display | `.d-none`, `.d-block`, `.d-flex`, `.d-inline-block` |
-| Flexbox | `.justify-content-between`, `.align-items-center`, `.flex-wrap` |
-| Borders | `.border`, `.border-0`, `.rounded`, `.rounded-lg` |
-| Shadows | `.shadow-sm`, `.shadow`, `.shadow-lg` |
-| Sizing | `.w-100`, `.h-100`, `.w-auto` |
-| Position | `.position-relative`, `.position-absolute`, `.fixed-top` |
-| Opacity | `.opacity-25`, `.opacity-50`, `.opacity-75` |
-| Z-index | `.z-index-1`, `.z-index-2` |
-| Colors | `.bg-primary`, `.bg-success`, `.bg-danger`, `.bg-warning` |
-| Cursor | `.cursor-pointer`, `.cursor-default` |
-| Object Fit | `.object-fit-cover`, `.object-fit-contain` |
-| Vertical Align | `.align-middle`, `.align-top`, `.align-bottom` |
+---
+
+### Display Utilities
+
+Format: `.d-{value}` (xs) / `.d-{breakpoint}-{value}` (sm, md, lg, print)
+
+Values: `none`, `inline`, `inline-block`, `block`, `table`, `table-cell`, `table-row`, `flex`, `inline-flex`
+
+| Goal | Classes |
+|------|---------|
+| Hidden on all | `.d-none` |
+| Hidden only xs | `.d-none .d-sm-block` |
+| Visible only xs | `.d-block .d-sm-none` |
+| Visible only md | `.d-none .d-md-block .d-lg-none` |
+
+Print: `.d-print-none`, `.d-print-block`, etc.
+
+---
+
+### Flexbox Utilities
+
+Enable: `.d-flex`, `.d-inline-flex`
+
+Direction: `.flex-row`, `.flex-row-reverse`, `.flex-column`, `.flex-column-reverse`
+Responsive: `.flex-{sm|md|lg}-{value}`
+
+Justify: `.justify-content-{start|end|center|between|around|evenly}`
+Align items: `.align-items-{start|end|center|baseline|stretch}`
+Align self: `.align-self-{start|end|center|baseline|stretch}`
+Wrap: `.flex-wrap`, `.flex-nowrap`, `.flex-wrap-reverse`
+Order: `.order-{1-12}`
+Fill: `.flex-fill`
+Equal width: `.flex-eq` (Rock-specific; responsive: `.flex-{sm|md|lg}-eq`)
+Grow/shrink: `.flex-grow-{0|1}`, `.flex-shrink-{0|1}` (responsive variants available)
+
+---
+
+### Color Utilities
+
+**Background:** `bg-{color}` — e.g., `bg-primary`, `bg-success`, `bg-danger`, `bg-warning`, `bg-info`, `bg-white`, `bg-transparent`, `bg-gray-{100–900}`, `bg-{red|blue|green|...}-{100–900}`
+
+v19.0+ additions: `bg-primary-tint`, `bg-primary-shade`, `bg-interface-{softest|softer|soft|medium|strong|stronger|strongest}`, `bg-success-soft/tint/strong/shade`, etc.
+
+**Text:** `text-{color}` — same palette as `bg-*`. Common: `text-primary`, `text-muted`, `text-white`, `text-dark`, `text-danger`, `text-success`, `text-interface-*` (v19+)
+
+**Border:** `border-{color}` — `border-primary`, `border-success`, `border-danger`, `border-{gray|red|blue|...}-{100–900}`
+
+---
+
+### Shadows
+
+Classes (add `.shadow-{variant}` to elements): `.shadow-sm`, `.shadow`, `.shadow-lg`, `.shadow-none`
+
+---
+
+### Sizing
+
+`.w-25`, `.w-50`, `.w-75`, `.w-100`, `.w-auto`
+`.h-25`, `.h-50`, `.h-75`, `.h-100`, `.h-auto`
+`.mw-100`, `.mh-100`
+
+---
+
+### Borders
+
+Add border: `.border`, `.border-top`, `.border-right`, `.border-bottom`, `.border-left`
+Remove: `.border-0`, `.border-top-0`, etc.
+Radius: `.rounded`, `.rounded-sm`, `.rounded-lg`, `.rounded-circle`, `.rounded-0`
+
+---
+
+### Opacity (v19.0+)
+
+`.opacity-{0|25|50|75|100}`
+
+---
+
+### Position
+
+`.position-static`, `.position-relative`, `.position-absolute`, `.position-fixed`, `.position-sticky`
+`.fixed-top`, `.fixed-bottom`, `.sticky-top`
+
+---
+
+### Z-index
+
+`.z-0` through `.z-50` (Rock-specific utility classes)
+
+---
 
 ### Best Practices
 
-- **Always prefer Rock utility classes over custom CSS** — reduces theme conflicts
-- **Use Rock spacing classes (`-spacing-{size}`) over raw Bootstrap spacing** on v19.0+ installs for consistency with Rock CSS variables
-- **Avoid inline styles** except for dynamic values (e.g., Lava-generated colors/widths)
-- Custom CSS goes in the page/block's custom CSS field, never in a `<style>` tag inline in HTML blocks
+- Prefer Rock utility classes over inline styles
+- Use Bootstrap 3 grid (`row`/`col-*`) in v18.x — CSS Grid classes are v19.0+
+- Avoid `p-spacing-*` and `py-spacing-*` in v18.2 — they don't exist until v19
+- Use flexbox patterns for complex layouts in v18.x
 
 ---
 
 ## Rock Mobile Style Guide (MAUI / v6+)
 
-**Source:** https://community.rockrms.com/developer/mobile-docs/styling/style-guide  
-**Applies to:** Rock Mobile v6.0+ · Rock Core v16.7+
-
-> Mobile uses CSS applied to XAML controls — not HTML/Bootstrap. Classes are passed via the `StyleClass` attribute.
-
----
-
 ### Colors
 
-#### Interface Color System (Dark Mode Aware)
+#### Interface Color Tokens
 
-Rock Mobile uses a semantic color system that automatically swaps values between light and dark mode. Always use interface colors instead of hardcoded hex values.
+These automatically adapt to light/dark mode. In dark mode, strong ↔ soft values swap; medium stays constant.
 
-**Interface color scale** (light → dark swaps strength in reverse):
+| Token | Description |
+|-------|-------------|
+| `interface-softest` | Lightest background (dark mode: darkest) |
+| `interface-softer` | |
+| `interface-soft` | |
+| `interface-medium` | Stays same in both modes |
+| `interface-strong` | |
+| `interface-stronger` | |
+| `interface-strongest` | Darkest (dark mode: lightest) |
 
-| Token | Light Mode Role | Dark Mode Role |
-|-------|----------------|----------------|
-| `Interface-Strongest` | Darkest text | Lightest text |
-| `Interface-Stronger` | Primary text | Strong text |
-| `Interface-Strong` | Standard text | Standard text |
-| `Interface-Medium` | Mid-tone (stays same) | Mid-tone (stays same) |
-| `Interface-Soft` | Subtle text | Subtle text |
-| `Interface-Softer` | Muted text | Muted text |
-| `Interface-Softest` | Backgrounds | Backgrounds |
+Semantic tokens (strong/soft swap in dark mode): `primary-strong/soft`, `secondary-strong/soft`, `success-strong/soft`, `info-strong/soft`, `danger-strong/soft`, `warning-strong/soft`
 
-**Full color token list:**
+#### Three Methods to Apply Colors
 
+**Method 1 — CSS utility classes** (does NOT auto-respond to dark mode):
+```css
+/* Pattern: bg-{color}, text-{color}, border-{color} */
 ```
-Interface-Strongest / Stronger / Strong / Medium / Soft / Softer / Softest
-Primary-Strong / Primary-Soft
-Secondary-Strong / Secondary-Soft
-Success-Strong / Success-Soft
-Info-Strong / Info-Soft
-Danger-Strong / Danger-Soft
-Warning-Strong / Warning-Soft
-```
-
-#### Applying Colors — Three Methods
-
-**1. CSS utility classes** (most common, does NOT auto dark-mode adapt):
 ```xml
 <Rock:StyledBorder StyleClass="bg-interface-softest, border, border-interface-soft" Padding="16">
     <Label Text="{{ CurrentPerson.FullName }}" StyleClass="text-interface-strong" />
 </Rock:StyledBorder>
 ```
 
-| Class pattern | Effect |
-|---------------|--------|
-| `bg-{color}` | Background color |
-| `text-{color}` | Text color |
-| `border-{color}` | Border color |
-
-**2. CSS variable syntax** (does NOT auto dark-mode adapt):
+**Method 2 — CSS variable syntax** (does NOT auto-respond to dark mode):
 ```css
 .my-card {
-    background-color: ?color-interface-softest;
+  background-color: ?color-interface-softest;
+}
+.my-label {
+  text-color: ?color-interface-stronger;
 }
 ```
 
-**3. PaletteColor XAML extension** (use for XAML `Color` properties):
+**Method 3 — PaletteColor XAML extension** (auto dark mode responsive ✓):
 ```xml
-<Rock:Tag BackgroundColor="{Rock:PaletteColor App-Primary-Soft}"
-          TextColor="{Rock:PaletteColor Interface-Stronger}" />
+<Rock:Tag Text="Custom"
+  BackgroundColor="{Rock:PaletteColor App-Primary-Soft}"
+  TextColor="{Rock:PaletteColor Interface-Stronger}" />
 ```
-> Note: Interface colors do not need the `App-` prefix. Primary/Secondary/etc. do.
+Note: Interface colors omit the `App-` prefix.
 
 ---
 
 ### Typography
 
-**Default fonts:** iOS = SF Pro Display · Android = Roboto
+**iOS default font:** SF Pro Display
+**Android default font:** Roboto
+
+#### Android Named Font Families (CSS/XAML)
+
+`sans-serif`, `sans-serif-medium`, `sans-serif-light`, `sans-serif-bold`, `sans-serif-black`, `sans-serif-condensed`, `monospace`, `serif`
+
+#### iOS Named Font Families (CSS/XAML)
+
+`.SFUI-Light`, `.SFUI-SemiBold`, `.SFUI-Bold`, `.SFUI-Heavy`, `.SFUI-Black`
+
+#### Cross-Platform Font (CSS)
+
+```css
+.ios .font-weight-semibold { font-family: .SFUI-SemiBold; }
+.android .font-weight-semibold { font-family: sans-serif-medium; }
+```
 
 #### Font Size Classes (Apple HIG-based)
 
-| StyleClass | Size (pt) |
-|------------|-----------|
-| `title1` | 28 |
-| `title2` | 22 |
-| `title3` | 20 |
+| StyleClass | pt |
+|------------|----|
+| `title1`   | 28 |
+| `title2`   | 22 |
+| `title3`   | 20 |
 | `headline` | 17 |
-| `body` | 17 |
-| `callout` | 16 |
+| `body`     | 17 |
+| `callout`  | 16 |
 | `subheadline` | 15 |
 | `footnote` | 13 |
 | `caption1` | 12 |
 | `caption2` | 11 |
 
 ```xml
-<VerticalStackLayout>
-    <Label Text="{{ CurrentPerson.FirstName | Escape }}" StyleClass="title2" />
-    <Label Text="{{ CurrentPerson.Email | Escape }}" StyleClass="subheadline" />
-</VerticalStackLayout>
+<Label Text="{{ CurrentPerson.FirstName | Escape }}" StyleClass="title2" />
+<Label Text="{{ CurrentPerson.Email | Escape }}" StyleClass="subheadline" />
 ```
-
-#### Cross-Platform Font Weight
-
-```xml
-<!-- XAML inline -->
-<Label Text="Welcome" FontFamily="{OnPlatform iOS='.SFUI-SemiBold', Android='sans-serif-medium'}" />
-```
-
-```css
-/* CSS targeting */
-.ios .font-weight-medium { font-family: .SFUI-SemiBold; }
-.android .font-weight-medium { font-family: sans-serif-medium; }
-```
-
-**iOS font families:** `.SFUI-Light`, `.SFUI-SemiBold`, `.SFUI-Bold`, `.SFUI-Heavy`, `.SFUI-Black`  
-**Android font families:** `sans-serif`, `sans-serif-medium`, `sans-serif-light`, `sans-serif-condensed`, `monospace`
 
 ---
 
-### Spacing Utilities
+### Utilities
+
+#### Margin & Padding
 
 Format: `.m{sides}-{size}` / `.p{sides}-{size}`
 
-**Sides:** `t` `b` `l` `r` `x` `y` *(blank = all)*
-
-**Sizes (px):** `0` `4` `8` `12` `16` `24` `48` `80`
+Sides: `t` `b` `l` `r` `x` `y` (blank = all)
+Sizes: `0`, `4`, `8`, `12`, `16`, `24`, `48`, `80`
 
 ```xml
-<Label StyleClass="m-16" Text="16px margin all sides" />
-<Label StyleClass="mt-8" Text="8px margin top only" />
+<Label StyleClass="m-16" Text="..." />
 <Rock:StyledBorder StyleClass="p-16, m-16">...</Rock:StyledBorder>
+<Label StyleClass="mt-8" Text="..." />
 ```
 
-**StackLayout spacing:**
-```xml
-<StackLayout StyleClass="spacing-8">
-    <Label Text="Item 1" />
-    <Label Text="Item 2" />
-</StackLayout>
-```
+#### Opacity
 
-**Grid gap:**
-```xml
-<Grid StyleClass="gap-row-8" RowDefinitions="Auto, Auto">...</Grid>
-<Grid StyleClass="gap-col-4" ColumnDefinitions="Auto, Auto">...</Grid>
-```
+`.o-0` (invisible) through `.o-90` in 10-step increments
 
----
-
-### Opacity
-
-| Class | Opacity |
-|-------|---------|
-| `.o-0` | 0 (invisible) |
-| `.o-10` – `.o-90` | 0.1 – 0.9 |
-
----
-
-### Visibility
+#### Visibility
 
 | Class | Behavior |
 |-------|----------|
-| `.visible` | Show element |
-| `.invisible` | Hide but preserve layout space |
-| `.collapse` | Hide and remove from layout |
+| `.visible`   | Display element |
+| `.invisible` | Hidden but reserves layout space |
+| `.collapse`  | Hidden and removes layout space |
 
----
+#### StackLayout Spacing
 
-### Borders
+Format: `.spacing-{value}` — values: `0`, `4`, `8`, `12`, `16`, `24`, `48`, `80`
 
-**Border width:** `.border-0` through `.border-5`
+```xml
+<StackLayout StyleClass="spacing-8">
+    <Label Text="Hello!" />
+    <Label Text="World!" />
+</StackLayout>
+```
 
-**Border radius:**
+#### Grid Gaps
+
+`.gap-row-{value}`, `.gap-col-{value}`, `.gap-{value}`
+
+#### Border Width
+
+`.border-0` through `.border-5`
+
+#### Border Radius
 
 | Class | Radius |
 |-------|--------|
-| `.rounded-sm` | 4px |
-| `.rounded` | 8px |
-| `.rounded-lg` | 16px |
-| `.rounded-full` | 1000px *(avoid on iOS)* |
+| `.rounded-sm`   | 4 |
+| `.rounded`      | 8 |
+| `.rounded-lg`   | 16 |
+| `.rounded-full` | 1000 — **⚠️ avoid on iOS** |
 
----
-
-### Targeting & Scoping CSS
+#### Text Shadow
 
 ```css
-/* Platform targeting */
-.ios .my-class { font-size: 33; }
-.android .my-class { font-size: 30; }
+-rock-text-shadow: [distanceX] [distanceY] [blurRadius] [color];
 
-/* Device type */
-.phone .my-class { font-size: 33; }
-.tablet .my-class { font-size: 40; }
-
-/* Specific page (set CSS class on page config) */
-.page-aboutus .heading1 { font-size: 33; }
-
-/* Specific block (pattern: .block-[blockname]) */
-.block-calendarview .heading1 { font-size: 33; }
-```
-
----
-
-### Text Shadow
-
-```css
+/* Example */
 .hero-title {
     -rock-text-shadow: 2 2 4 black;
-    /* syntax: distanceX distanceY blurRadius color */
 }
 ```
 
 ---
 
-### Mobile Styling Best Practices
+### CSS Scoping Patterns
 
-- **Always use interface color tokens** (`Interface-Strong`, `Primary-Soft`, etc.) — never hardcode hex colors in mobile CSS
-- **Use `StyleClass` with comma-separated classes** for multiple utility classes on one element
-- **Prefer CSS over inline XAML styles** for anything that might need theme overrides
-- **Cross-platform font weights require platform targeting** — use `OnPlatform` in XAML or `.ios` / `.android` CSS selectors
-- **`.rounded-full` is unreliable on iOS** — use `.rounded-lg` or a specific pixel value instead
-- **Dark mode is automatic** when using PaletteColor XAML extension; CSS utility classes (`bg-`, `text-`) do NOT auto-swap
-- **Block-level CSS scoping** (`.block-calendarview`) prevents style bleed across pages
+| Scope | Pattern |
+|-------|---------|
+| Platform (iOS) | `.ios .my-class { }` |
+| Platform (Android) | `.android .my-class { }` |
+| Device type | `.phone .my-class { }` / `.tablet .my-class { }` |
+| Specific page | `.page-{pagecssclass} .my-class { }` |
+| Specific block | `.block-{blocktypenamelowercase} .my-class { }` |
+
+---
+
+### Mobile Best Practices
+
+- Always use interface color tokens for backgrounds and text — enables automatic dark mode
+- Use `PaletteColor` XAML extension when you need true dark mode responsiveness
+- Never hardcode hex colors — use token classes or CSS variables
+- Apply multiple StyleClass values with comma separation: `StyleClass="p-16, bg-interface-softest, rounded"`
+- Use `.ios` / `.android` CSS scoping for platform-specific font weight overrides
+- `.rounded-full` not recommended on iOS — use a large explicit radius instead
